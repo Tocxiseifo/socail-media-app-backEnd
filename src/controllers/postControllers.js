@@ -195,7 +195,8 @@ export const createComment = async (req , res) => {
         post.commentCount += 1
         await post.save()
         if(post.author.toString() === req.user._id.toString()){ //use toString() function to convert the object into string so you can compare between them
-            res.status(200).json({msg:"no notification made here"})
+            // res.status(200).json({msg:})
+            console.log("no notification made here");
         }else{
             const notification =  await notificationModel.create({
                 recipient:post.author,
@@ -210,7 +211,7 @@ export const createComment = async (req , res) => {
                 io.to(socketId).emit("notification" ,notification)
             }
         }
-        res.status(201).json({msg:"comment added successfully" , comment:createComment})
+        res.status(201).json({msg:"comment added successfully" , comment:createComment , commentCount: post.commentCount})
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
@@ -218,13 +219,14 @@ export const createComment = async (req , res) => {
 }
 
 //====================fetch all comment=====================
-export const getComment = async (req , res) => {
+export const getComments = async (req , res) => {
     try {
-        const getAllComment = await commentModel.find()
+        const {id} = req.params
+        const getAllComment = await commentModel.find({post: id}).populate("author", "username displayName avatar").sort({ createdAt: -1 })
         if (getAllComment.length === 0) {
             return res.states(404).json({msg:"no comments found"})
         }
-        res.status(201).json({msg:"comment fetched successfully" , comment:getAllComment})
+        res.status(200).json({msg:"comment fetched successfully" , comments:getAllComment})
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
