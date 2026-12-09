@@ -55,7 +55,7 @@ export const getFeed = async (req , res) => {
 export const getPost = async (req , res) => {
     try {
         const {id} = req.params
-        const getPostById = await postModel.findById(id)
+        const getPostById = await postModel.findById(id).populate('author' , 'displayName username avatar')
         if (!getPostById) {
             return res.status(400).json({msg:"couldn't find this user"})
         }

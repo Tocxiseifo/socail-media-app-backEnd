@@ -2,17 +2,13 @@ import jwt from "jsonwebtoken"
 import { userModel } from "../models/usermodel.js"
 
 export const verifyUser = async(req , res , next) =>{
-    const headerValue = req.headers['authorization']
-    if (!headerValue) {
-        req.user = null
-        return res.status(401).json({msg:"missing invalid"})
-    }
-    if (!headerValue.startsWith('Bearer ')) {
-        return res.status(401).json({msg:"error in syntext of token"})        
-    }
-    const token = headerValue.split(' ')[1]
+    const token = req.cookies.accessToken
+    console.log("Cookies:", req.cookies);
+    console.log("Access Token:", req.cookies.accessToken);
     if (!token) {
         res.user = null
+        console.log(req.method, req.originalUrl);
+        console.log(req.cookies);
         return res.status(401).json({msg:"your token is invalid"})
     }
     try {

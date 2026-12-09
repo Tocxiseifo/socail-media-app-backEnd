@@ -11,11 +11,14 @@ import { notificationRoutes } from './src/routes/notificationRoutes.js'
 import {createServer} from "http"
 import { Server } from 'socket.io'
 import { initIo } from './src/socket/socket.js'
+import cookieParser from 'cookie-parser'
+
 
 //================Init server===================
 const app = express()
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:3000", credentials: true }))
 app.use(express.json());
+app.use(cookieParser())
 dotenv.config()
 
 //===================Init DataBase==============

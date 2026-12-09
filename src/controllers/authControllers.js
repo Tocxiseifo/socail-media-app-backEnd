@@ -38,10 +38,40 @@ export const logIn = async (req , res) => {
             const refreshToken = jwt.sign({id:user._id} , process.env.JWT_SECRET_KEY , {expiresIn:'30d'})
             user.refreshToken = refreshToken
             await user.save()
-            return res.status(200).json({user:{id:user._id ,username:user.username  , email:user.email} , accessToken , refreshToken,  msg:"user login successfully"})
+            res.cookie("accessToken" ,accessToken , {
+                httpOnly:true,
+                secure:process.env.NODE_ENV === "production" ,
+                sameSite:"lax",
+                maxAge:24 * 60 * 60 * 1000 , //day
+            })
+            res.cookie("refreshToken" ,refreshToken , {
+                httpOnly:true,
+                secure:process.env.NODE_ENV === "production" ,
+                sameSite:"lax",
+                maxAge:30 * 24 * 60 * 60 * 1000 , //30 day
+            })
+            return res.status(200).json({user:{id:user._id ,username:user.username  , email:user.email} ,  msg:"user login successfully"})
         }else{
             return res.status(400).json({msg:'wrong email or password !'})   
         }
+    } catch (error) {
+        console.error("Error:", error.message);
+        res.status(500).json({ message: error.message });
+    }
+}
+
+export const getMe = async (req , res) => {
+    try {
+        const user = req.user
+        return res.status(200).json({
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                displayName: user.displayName,
+                avatar: user.avatar,
+            },
+        })
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
