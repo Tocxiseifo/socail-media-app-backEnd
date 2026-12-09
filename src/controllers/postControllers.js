@@ -192,10 +192,10 @@ export const createComment = async (req , res) => {
             author:req.user._id,
             content:content
         })
+        await createComment.populate('author' , 'displayName username avatar')
         post.commentCount += 1
         await post.save()
         if(post.author.toString() === req.user._id.toString()){ //use toString() function to convert the object into string so you can compare between them
-            // res.status(200).json({msg:})
             console.log("no notification made here");
         }else{
             const notification =  await notificationModel.create({
@@ -260,14 +260,21 @@ export const deleteComment = async (req , res) => {
             return res.status(401).json({msg:'unauthorized'})
         }
         const {id} = req.params
-        const post = await postModel.findById(id)
+        const comment = await commentModel.findById(id)
+        if (!comment) {
+            return res.status(404).json({ msg: "Comment not found" });
+        }
+        if (comment.author.toString() !== req.user._id.toString()) {
+            return res.status(403).json({msg:"you aren't allow to delete this comment"})   
+        }
+        const post = await postModel.findById(comment.post)
         if (!post) {
             return res.status(404).json({msg:"couldn't find this post"})
         }
-        const deleteComment = await commentModel.findByIdAndDelete(id)
-        post.commentCount -= 1
+        await comment.deleteOne()
+        post.commentCount = Math.max(0, post.commentCount - 1);
         await post.save()
-        res.status(201).json({msg:"comment deleted successfully" , deletedComment:deleteComment})
+        res.status(200).json({msg:"comment deleted successfully"})
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
