@@ -9,6 +9,8 @@ export const initIo = (io) => {
 
     //===============connect to socket.io============
     ioSocket.on('connection', (socket) => {
+        console.log("Socket Connected:", socket.user.username);
+        console.log(onlineUser);
         const userId = socket.user._id
         const socketId = socket.id
         onlineUser.set(userId.toString(), socketId)
