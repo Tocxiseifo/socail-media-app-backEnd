@@ -1,5 +1,15 @@
 ﻿//==================== Imports ===================
 import "dotenv/config";
+
+// Validate critical environment variables before starting
+const criticalEnvs = ["MONGODB_URL", "JWT_SECRET_KEY", "CLIENT_ORIGIN"];
+const missingEnvs = criticalEnvs.filter((key) => !process.env[key]);
+
+if (missingEnvs.length > 0) {
+  console.error(`❌ Missing critical environment variables: ${missingEnvs.join(", ")}`);
+  process.exit(1);
+}
+
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -15,6 +25,7 @@ import { initIo } from "./src/socket/socket.js";
 
 //==================== App ===================
 const app = express();
+
 process.on("uncaughtException", (err) => {
   console.error("UNCAUGHT EXCEPTION");
   console.error(err);
@@ -24,9 +35,12 @@ process.on("unhandledRejection", (err) => {
   console.error("UNHANDLED REJECTION");
   console.error(err);
 });
+
+const corsOrigin = process.env.CLIENT_ORIGIN || "http://localhost:3000";
+
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN,
+    origin: corsOrigin,
     credentials: true,
   })
 );
@@ -35,14 +49,18 @@ app.use(express.json());
 app.use(cookieParser());
 
 //==================== Database ===================
+let mongoConnected = false;
+
 mongoose
   .connect(process.env.MONGODB_URL)
   .then(() => {
+    mongoConnected = true;
     console.log("✅ MongoDB Connected");
   })
   .catch((err) => {
     console.error("MongoDB Connection Error:");
     console.error(err);
+    // Continue startup - routes will handle DB errors individually
   });
 
 //==================== Routes ===================
@@ -56,7 +74,7 @@ const server = createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN,
+    origin: corsOrigin,
     credentials: true,
   },
 });
