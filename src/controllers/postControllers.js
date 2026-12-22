@@ -195,10 +195,8 @@ export const createComment = async (req , res) => {
         await createComment.populate('author' , 'displayName username avatar')
         post.commentCount += 1
         await post.save()
-        if(post.author.toString() === req.user._id.toString()){ //use toString() function to convert the object into string so you can compare between them
-            console.log("no notification made here");
-        }else{
-            const notification =  await notificationModel.create({
+        if(post.author.toString() !== req.user._id.toString()){ //use toString() function to convert the object into string so you can compare between them
+            const notification = await notificationModel.create({
                 recipient:post.author,
                 type:"comment",
                 sender:req.user._id,
@@ -224,7 +222,7 @@ export const getComments = async (req , res) => {
         const {id} = req.params
         const getAllComment = await commentModel.find({post: id}).populate("author", "username displayName avatar").sort({ createdAt: -1 })
         if (getAllComment.length === 0) {
-            return res.states(404).json({msg:"no comments found"})
+            return res.status(404).json({msg:"no comments found"})
         }
         res.status(200).json({msg:"comment fetched successfully" , comments:getAllComment})
     } catch (error) {

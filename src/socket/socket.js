@@ -8,15 +8,18 @@ export const initIo = (io) => {
     ioSocket.use(verifySocketUser) 
 
     //===============connect to socket.io============
-    ioSocket.on('connection', (socket) => {
-        console.log("Socket Connected:", socket.user.username);
-        console.log(onlineUser);
-        const userId = socket.user._id
-        const socketId = socket.id
-        onlineUser.set(userId.toString(), socketId)
-        socket.on('disconnect' , () =>{
-            onlineUser.delete(userId)    
-        })
+    ioSocket.on("connection", (socket) => {
+        const userId = socket.user._id.toString();
+
+        onlineUser.set(userId, socket.id);
+
+        console.log("Connected:", socket.user.username);
+        console.log("Map after set:", [...onlineUser.entries()]);
+
+        socket.on("disconnect", () => {
+            onlineUser.delete(userId);
+            console.log("Map after delete:", [...onlineUser.entries()]);
+        });
     });
 }
 

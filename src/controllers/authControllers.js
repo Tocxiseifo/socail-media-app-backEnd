@@ -84,6 +84,16 @@ export const logOut = async (req , res) => {
         if (!logOut) {
             return res.status(404).json({msg:"couldn't find this user"})
         }
+        res.clearCookie("accessToken", {
+            httpOnly:true,
+            secure:process.env.NODE_ENV === "production" ,
+            sameSite:"lax",
+        });
+        res.clearCookie("refreshToken" , {
+            httpOnly:true,
+            secure:process.env.NODE_ENV === "production" ,
+            sameSite:"lax",
+        });
         return res.status(200).json({logout:logOut , msg:"user logged out successfully"})
     } catch (error) {
         console.error("Error:", error.message);

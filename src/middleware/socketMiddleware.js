@@ -2,15 +2,20 @@ import jwt from 'jsonwebtoken'
 import { userModel } from '../models/usermodel.js'
 
 export const verifySocketUser = async (socket , next) => {
-    const headerValue = socket.handshake.auth.token
+    const headerValue = socket.handshake.headers.cookie
     if (!headerValue) {
         socket.user = null
-       return next(new Error("Authentication failed"))
+        return next(new Error("Authentication failed"))
     }
-    if (!headerValue.startsWith('Bearer ')) {
-        return next(new Error("stop token is filed"))
-    }
-    const token = headerValue.split(' ')[1]
+    
+    // console.log(cookie);
+    const cookies = Object.fromEntries(
+    headerValue
+        .split("; ")
+        .map((item) => item.split("="))
+    );
+    console.log(cookies);
+    const token = cookies.accessToken
     if (!token) {
         socket.user = null
         return next(new Error("stop token is filed"))

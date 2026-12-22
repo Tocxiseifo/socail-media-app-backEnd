@@ -30,7 +30,7 @@ export const markAsRead = async (req , res) => {
         const updateNotification = await notificationModel.findOneAndUpdate({
             _id:id,
             recipient:req.user._id
-        } , {isRead:true} , {new:true})
+        } , { $set: { isRead: true } } , { new: true })
         if (!updateNotification) {
             return res.status(404).json({msg: "notification not found"})
         }
@@ -49,7 +49,11 @@ export const markAllAsRead = async (req , res) => {
         const updateAll = await notificationModel.updateMany({
             recipient:req.user._id,
             isRead:false
-        },{isRead:true} )
+        },{ $set: { isRead: true } } )
+        return res.status(200).json({
+            msg: "notifications marked as read successfully",
+            updatedCount: updateAll.modifiedCount
+        })
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
