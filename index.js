@@ -48,7 +48,8 @@ const io = new Server(server, {
 
 initIo(io);
 //===============run the server===============
-const port = 3300
+const port = process.env.PORT || 3300;
+
 server.listen(port , () => {
   console.log(`Server is running on port ${port}`);
 });
