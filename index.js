@@ -15,7 +15,15 @@ import { initIo } from "./src/socket/socket.js";
 
 //==================== App ===================
 const app = express();
+process.on("uncaughtException", (err) => {
+  console.error("UNCAUGHT EXCEPTION");
+  console.error(err);
+});
 
+process.on("unhandledRejection", (err) => {
+  console.error("UNHANDLED REJECTION");
+  console.error(err);
+});
 app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN,
