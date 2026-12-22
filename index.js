@@ -25,10 +25,10 @@ dotenv.config()
 console.log("Starting server...");
 console.log("MONGODB_URL exists:", !!process.env.MONGODB_URL);
 const DatabaseUrl = process.env.MONGODB_URL
-mongoose.connect(DatabaseUrl)
+await mongoose.connect(DatabaseUrl)
 .then(() => console.log("✅ MongoDB Connected..."))
 .catch(err => console.log("❌ MongoDB Connection Error:", err));
-
+console.log("Mongo readyState:", mongoose.connection.readyState);
 
 //===============routes===========================
 app.use('/api/auth' , authRoutes)
