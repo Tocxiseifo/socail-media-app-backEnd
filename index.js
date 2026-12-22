@@ -1,4 +1,5 @@
-﻿//====================Imports===================
+﻿console.log("=== INDEX FILE STARTED ===");
+//====================Imports===================
 import express from 'express'
 import 'dotenv/config'
 import dotenv from 'dotenv'
@@ -25,11 +26,19 @@ dotenv.config()
 console.log("Starting server...");
 console.log("MONGODB_URL exists:", !!process.env.MONGODB_URL);
 const DatabaseUrl = process.env.MONGODB_URL
-await mongoose.connect(DatabaseUrl)
-.then(() => console.log("✅ MongoDB Connected..."))
-.catch(err => console.log("❌ MongoDB Connection Error:", err));
-console.log("Mongo readyState:", mongoose.connection.readyState);
-
+await mongoose
+  .connect(process.env.MONGODB_URL, {
+    serverSelectionTimeoutMS: 5000,
+  })
+  .then(() => {
+    console.log("✅ MongoDB Connected");
+  })
+  .catch((err) => {
+    console.error("❌ MongoDB Connection Error");
+    console.error(err);
+  });
+console.log("MONGODB_URL:", !!process.env.MONGODB_URL);
+console.log("CLIENT_ORIGIN:", process.env.CLIENT_ORIGIN);
 //===============routes===========================
 app.use('/api/auth' , authRoutes)
 app.use('/api/users' , userRoutes)
@@ -55,3 +64,4 @@ const port = process.env.PORT || 3300;
 server.listen(port , () => {
   console.log(`Server is running on port ${port}`);
 });
+console.log("Server listen called");
