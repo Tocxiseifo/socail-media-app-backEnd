@@ -23,22 +23,16 @@ app.use(cookieParser())
 dotenv.config()
 
 //===================Init DataBase==============
-console.log("Starting server...");
-console.log("MONGODB_URL exists:", !!process.env.MONGODB_URL);
 const DatabaseUrl = process.env.MONGODB_URL
-await mongoose
-  .connect(process.env.MONGODB_URL, {
-    serverSelectionTimeoutMS: 5000,
-  })
+mongoose
+  .connect(process.env.MONGODB_URL)
   .then(() => {
     console.log("✅ MongoDB Connected");
   })
   .catch((err) => {
-    console.error("❌ MongoDB Connection Error");
-    console.error(err);
+    console.error("❌ MongoDB Connection Error:", err);
   });
-console.log("MONGODB_URL:", !!process.env.MONGODB_URL);
-console.log("CLIENT_ORIGIN:", process.env.CLIENT_ORIGIN);
+
 //===============routes===========================
 app.use('/api/auth' , authRoutes)
 app.use('/api/users' , userRoutes)
