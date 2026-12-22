@@ -1,61 +1,63 @@
-﻿console.log("=== INDEX FILE STARTED ===");
-//====================Imports===================
-import express from 'express'
-import 'dotenv/config'
-import dotenv from 'dotenv'
-import mongoose from 'mongoose'
-import cors from 'cors'
-import { authRoutes } from './src/routes/authRoutes.js'
-import { postRoutes } from './src/routes/postRoutes.js'
-import { userRoutes } from './src/routes/userRoutes.js'
-import { notificationRoutes } from './src/routes/notificationRoutes.js'
-import {createServer} from "http"
-import { Server } from 'socket.io'
-import { initIo } from './src/socket/socket.js'
-import cookieParser from 'cookie-parser'
+﻿//==================== Imports ===================
+import "dotenv/config";
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import { createServer } from "http";
+import { Server } from "socket.io";
 
+import { authRoutes } from "./src/routes/authRoutes.js";
+import { postRoutes } from "./src/routes/postRoutes.js";
+import { userRoutes } from "./src/routes/userRoutes.js";
+import { notificationRoutes } from "./src/routes/notificationRoutes.js";
+import { initIo } from "./src/socket/socket.js";
 
-//================Init server===================
-const app = express()
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:3000", credentials: true }))
+//==================== App ===================
+const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN,
+    credentials: true,
+  })
+);
+
 app.use(express.json());
-app.use(cookieParser())
-dotenv.config()
+app.use(cookieParser());
 
-//===================Init DataBase==============
-const DatabaseUrl = process.env.MONGODB_URL
+//==================== Database ===================
 mongoose
   .connect(process.env.MONGODB_URL)
   .then(() => {
     console.log("✅ MongoDB Connected");
   })
   .catch((err) => {
-    console.error("❌ MongoDB Connection Error:", err);
+    console.error("MongoDB Connection Error:");
+    console.error(err);
   });
 
-//===============routes===========================
-app.use('/api/auth' , authRoutes)
-app.use('/api/users' , userRoutes)
-app.use('/api/posts' , postRoutes)
-app.use('/api/notifications' , notificationRoutes)
+//==================== Routes ===================
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/posts", postRoutes);
+app.use("/api/notifications", notificationRoutes);
 
-
-
-//=====================server=====================
-const server  =  createServer(app) //createserver() and make the value for it the app we made from express to make websocket
+//==================== HTTP Server ===================
+const server = createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN || "http://localhost:3004",
+    origin: process.env.CLIENT_ORIGIN,
     credentials: true,
   },
 });
 
 initIo(io);
-//===============run the server===============
-const port = process.env.PORT || 3300;
 
-server.listen(port , () => {
-  console.log(`Server is running on port ${port}`);
+//==================== Start Server ===================
+const PORT = process.env.PORT || 3300;
+
+server.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
 });
-console.log("Server listen called");
