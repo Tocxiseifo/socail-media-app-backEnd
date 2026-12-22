@@ -22,6 +22,8 @@ app.use(cookieParser())
 dotenv.config()
 
 //===================Init DataBase==============
+console.log("Starting server...");
+console.log("MONGODB_URL exists:", !!process.env.MONGODB_URL);
 const DatabaseUrl = process.env.MONGODB_URL
 mongoose.connect(DatabaseUrl)
 .then(() => console.log("✅ MongoDB Connected..."))
