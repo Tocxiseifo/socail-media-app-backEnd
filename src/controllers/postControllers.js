@@ -10,8 +10,12 @@ export const createPost = async (req , res) => {
         if (!req.user._id) {
             return res.status(401).json({msg:'unauthorized'})
         }
-        const {content , Image} = req.body
+        const {content , Image = []} = req.body
         const createPost = await postModel.create({ author:req.user._id ,content , Image})
+        await createPost.populate(
+            "author",
+            "username displayName avatar"
+        );
         return res.status(201).json({msg:"post created successfully" , post:createPost})
     } catch (error) {
         console.error("Error:", error.message);
@@ -41,9 +45,6 @@ export const getFeed = async (req , res) => {
                 }
             })
         )
-        if (getAllFeed.length === 0) {
-            return res.status(400).json({msg: "feeds fetched successfully",feeds: []})
-        }
         return res.status(200).json({msg:"feeds fetched successfully" , feeds:feedWithLikeStatute})
     } catch (error) {
         console.error("Error:", error.message);
