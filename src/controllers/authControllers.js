@@ -1,6 +1,13 @@
 import jwt from "jsonwebtoken"
 import { userModel } from "../models/usermodel.js"
 import bcrypt from 'bcryptjs'
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+};
 export const register = async (req , res) => {
     try {
         const {email , username , displayName , password} = req.body
@@ -39,15 +46,11 @@ export const logIn = async (req , res) => {
             user.refreshToken = refreshToken
             await user.save()
             res.cookie("accessToken" ,accessToken , {
-                httpOnly:true,
-                secure:process.env.NODE_ENV === "production" ,
-                sameSite:"lax",
+                ...cookieOptions,
                 maxAge:24 * 60 * 60 * 1000 , //day
             })
             res.cookie("refreshToken" ,refreshToken , {
-                httpOnly:true,
-                secure:process.env.NODE_ENV === "production" ,
-                sameSite:"lax",
+                ...cookieOptions,
                 maxAge:30 * 24 * 60 * 60 * 1000 , //30 day
             })
             return res.status(200).json({user:{id:user._id ,username:user.username  , email:user.email} ,  msg:"user login successfully"})
@@ -85,14 +88,10 @@ export const logOut = async (req , res) => {
             return res.status(404).json({msg:"couldn't find this user"})
         }
         res.clearCookie("accessToken", {
-            httpOnly:true,
-            secure:process.env.NODE_ENV === "production" ,
-            sameSite:"lax",
+            ...cookieOptions
         });
         res.clearCookie("refreshToken" , {
-            httpOnly:true,
-            secure:process.env.NODE_ENV === "production" ,
-            sameSite:"lax",
+            ...cookieOptions
         });
         return res.status(200).json({logout:logOut , msg:"user logged out successfully"})
     } catch (error) {
