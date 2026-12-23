@@ -60,7 +60,13 @@ export const getPost = async (req , res) => {
         if (!getPostById) {
             return res.status(400).json({msg:"couldn't find this user"})
         }
-        return res.status(200).json({msg:"post fetched successfully" , post:getPostById})
+        // Personalize like state for signed-in viewers, matching getFeed.
+        let likedByMe = false
+        if (req.user) {
+            const liked = await likeModel.exists({ post: getPostById._id, user: req.user._id })
+            likedByMe = Boolean(liked)
+        }
+        return res.status(200).json({msg:"post fetched successfully" , post:{ ...getPostById.toObject(), likedByMe }})
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({ message: error.message });
@@ -222,9 +228,6 @@ export const getComments = async (req , res) => {
     try {
         const {id} = req.params
         const getAllComment = await commentModel.find({post: id}).populate("author", "username displayName avatar").sort({ createdAt: -1 })
-        if (getAllComment.length === 0) {
-            return res.status(404).json({msg:"no comments found"})
-        }
         res.status(200).json({msg:"comment fetched successfully" , comments:getAllComment})
     } catch (error) {
         console.error("Error:", error.message);
