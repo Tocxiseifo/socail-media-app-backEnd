@@ -64,6 +64,7 @@ export const logIn = async (req , res) => {
 }
 
 export const getMe = async (req , res) => {
+    console.log("GET ME HIT");
     try {
         const user = req.user
         return res.status(200).json({
