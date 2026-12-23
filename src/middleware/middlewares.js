@@ -15,8 +15,11 @@ export const verifyUser = async(req , res , next) =>{
         }
         req.user = user
         next()
-    } catch (error) {
-        req.user = null; 
-        res.status(401).json({msg:"Token invalid"});        
+    }catch (error) {
+        console.error("VERIFY ERROR:", error);
+
+        return res.status(401).json({
+            msg: error.message
+        });
     }
 }
