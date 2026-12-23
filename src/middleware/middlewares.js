@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken"
 import { userModel } from "../models/usermodel.js"
 
 export const verifyUser = async(req , res , next) =>{
+    console.log("Cookies:", req.cookies);
     const token = req.cookies.accessToken
     if (!token) {
         res.user = null
